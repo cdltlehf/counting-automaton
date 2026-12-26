@@ -9,6 +9,7 @@ from typing import Callable, Generic, Iterator, Mapping, Optional, TypeVar
 from cai4py.more_collections import OrderedSet
 
 from ..counter_vector import CounterOperationComponent
+from ..counter_vector import CounterPredicate
 from ..counter_vector import Guard
 from ..counting_set import CountingSet
 from ..logging import ComputationStepMark
@@ -265,6 +266,12 @@ class DeterminizedCounterConfigBase(
     def satisfies(self, state: State, guard: Guard[CounterVariable]) -> bool:
         for counter_variable, predicates in guard.items():
             if len(predicates) == 0:
+                continue
+
+            if all(
+                predicate.type == CounterPredicate.Type.LESS_THAN
+                for predicate in predicates
+            ):
                 continue
 
             key_to_counting_set = self[counter_variable]

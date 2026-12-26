@@ -135,10 +135,15 @@ class MultiHeadCountingSetBase(abc.ABC, Generic[_T_co]):
                 new_heads[delta] = other_head
             else:
                 new_heads[delta] = self_head
-        for delta in other.heads:
-            self.heads[delta] = other.heads[delta]
-
         self.counting_set.merge(other.counting_set)
+        for delta, head in new_heads.items():
+            while (
+                head is not None
+                and head.prev is not None
+                and head.prev.next is not head
+            ):
+                head = head.prev
+            new_heads[delta] = head
         self.heads = new_heads
         if __debug__:
             self.sanity_check()
