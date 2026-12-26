@@ -162,6 +162,8 @@ class KeyToCountingSet(
 
             logger.debug("Temporal next key: %s", next_key)
 
+            if next_value.counting_set.is_empty():
+                continue
             next_value = next_value.update_deltas(new_deltas)
             if next_key not in next_key_to_counting_set:
                 next_key_to_counting_set[next_key] = next_value
@@ -360,7 +362,7 @@ class DeterminizedCounterConfigBase(
                     current_state_to_reference_count,
                 )
             )
-            removed_next_states &= some_removed_next_states
+            removed_next_states |= some_removed_next_states
             counter_variable_to_next_key_to_counting_set[counter_variable] = (
                 next_key_to_counting_set
             )

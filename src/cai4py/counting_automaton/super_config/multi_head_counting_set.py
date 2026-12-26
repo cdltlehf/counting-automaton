@@ -10,6 +10,8 @@ from cai4py.more_collections import Node
 from ..counting_set import BoundedCountingSet
 from ..counting_set import CountingSet
 from ..counting_set import SparseCountingSet
+from ..logging import ComputationStep
+from ..logging import VERBOSE
 
 logger = logging.getLogger(__name__)
 
@@ -88,6 +90,7 @@ class MultiHeadCountingSetBase(abc.ABC, Generic[_T_co]):
         return delta + self.counting_set.offset - head.value
 
     def check(self, delta: int) -> bool:
+        logger.log(VERBOSE, ComputationStep.EVAL_PREDICATE.value)
         return self.head_value(delta) >= self.counting_set.low
 
     def values(self, delta: int) -> Iterable[int]:
